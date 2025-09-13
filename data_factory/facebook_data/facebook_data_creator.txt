@@ -1,0 +1,125 @@
+"""
+Facebook Graph API Mock Data Creator
+Generates mock data in Facebook Graph API format
+"""
+
+import random
+import base64
+from datetime import datetime
+from data_factory.google_data.google_data_creator import ALL_GOOGLE_REVIEWS
+
+# Facebook Page IDs mapping to businesses
+FACEBOOK_PAGES = {
+    'page123': {
+        'business_id': '67890',
+        'name': 'Sweet Dreams Bakery'
+    },
+    'page456': {
+        'business_id': '67891', 
+        'name': 'Bella Vista Italian'
+    },
+    'page789': {
+        'business_id': '67892',
+        'name': 'Brew & Bean Coffee'
+    }
+}
+
+def generate_facebook_user_id():
+    """Generate a Facebook-style numeric user ID"""
+    return str(random.randint(100000000000000, 999999999999999))
+
+def generate_cursor():
+    """Generate a Facebook-style cursor token"""
+    return base64.b64encode(''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', k=32)).encode()).decode()[:10] + '...'
+
+def convert_to_facebook_format(google_reviews, page_id):
+    """Convert Google reviews to Facebook Graph API format"""
+    facebook_reviews = []
+    
+    for review in google_reviews:
+        # Map star rating to recommendation type
+        star_rating = review['starRating']
+        if star_rating in ['FOUR', 'FIVE']:
+            recommendation_type = 'positive'
+        elif star_rating == 'THREE':
+            recommendation_type = 'neutral' 
+        else:
+            recommendation_type = 'negative'
+        
+        # Convert star rating to numeric
+        rating_map = {'ONE': 1, 'TWO': 2, 'THREE': 3, 'FOUR': 4, 'FIVE': 5}
+        numeric_rating = rating_map[star_rating]
+        
+        # Generate Facebook user ID and name
+        if review['reviewer']['isAnonymous']:
+            reviewer_name = f"Anonymous User {random.randint(1, 999)}"
+        else:
+            reviewer_name = review['reviewer']['displayName']
+        
+        facebook_review = {
+            "reviewer": {
+                "id": generate_facebook_user_id(),
+                "name": reviewer_name
+            },
+            "review_text": review['comment'],
+            "recommendation_type": recommendation_type,
+            "rating": numeric_rating,
+            "created_time": review['createTime'].replace('Z', '+0000')
+        }
+        
+        facebook_reviews.append(facebook_review)
+    
+    return facebook_reviews
+
+def get_facebook_reviews_for_page(page_id):
+    """Get all Facebook reviews for a specific page"""
+    if page_id not in FACEBOOK_PAGES:
+        return []
+    
+    business_info = FACEBOOK_PAGES[page_id]
+    location_id = business_info['business_id']
+    
+    # Get all reviews for this business from Google data
+    business_reviews = []
+    for key, review in ALL_GOOGLE_REVIEWS.items():
+        if key.startswith(f"12345_{location_id}_"):
+            business_reviews.append(review)
+    
+    # Convert to Facebook format
+    return convert_to_facebook_format(business_reviews, page_id)
+
+def create_facebook_response(page_id, limit=25, after=''):
+    """Create a complete Facebook API response with pagination"""
+    facebook_reviews = get_facebook_reviews_for_page(page_id)
+    
+    # Simple pagination simulation
+    start_index = 0
+    if after:
+        try:
+            start_index = int(base64.b64decode(after + '==').decode())
+        except:
+            start_index = 0
+    
+    end_index = start_index + limit
+    paginated_reviews = facebook_reviews[start_index:end_index]
+    
+    # Generate pagination cursors
+    before_cursor = generate_cursor()
+    after_cursor = generate_cursor()
+    
+    response_data = {
+        "data": paginated_reviews
+    }
+    
+    # Add pagination if there are more results
+    if len(facebook_reviews) > end_index or start_index > 0:
+        next_after = base64.b64encode(str(end_index).encode()).decode().rstrip('=')
+        response_data["paging"] = {
+            "cursors": {
+                "before": before_cursor,
+                "after": after_cursor
+            },
+            "next": f"https://graph.facebook.com/v19.0/{page_id}/ratings?fields=reviewer,review_text,recommendation_type,rating,created_time&limit={limit}&after={next_after}"
+        }
+    
+    return response_data

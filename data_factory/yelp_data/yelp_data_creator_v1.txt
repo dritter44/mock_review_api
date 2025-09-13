@@ -1,0 +1,128 @@
+"""
+Yelp API Mock Data Creator
+Generates mock data in Yelp API format
+"""
+
+import random
+from datetime import datetime
+from data_factory.google_data.google_data_creator import ALL_GOOGLE_REVIEWS, BUSINESSES
+
+# Yelp Business IDs mapping
+YELP_BUSINESSES = {
+    'sweet-dreams-bakery-chicago': {
+        'business_id': '67890',
+        'name': 'Sweet Dreams Bakery'
+    },
+    'bella-vista-italian-chicago': {
+        'business_id': '67891',
+        'name': 'Bella Vista Italian'
+    },
+    'brew-bean-coffee-chicago': {
+        'business_id': '67892',
+        'name': 'Brew & Bean Coffee'
+    }
+}
+
+def generate_yelp_image_url():
+    """Generate a Yelp-style image URL"""
+    hash_part = ''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', k=22))
+    return f"https://s3-media{random.randint(1,4)}.fl.yelpcdn.com/photo/{hash_part}/o.jpg"
+
+def convert_to_yelp_format(google_reviews, business_id):
+    """Convert Google reviews to Yelp API format"""
+    yelp_reviews = []
+    
+    for review in google_reviews:
+        # Convert star rating to numeric
+        rating_map = {'ONE': 1, 'TWO': 2, 'THREE': 3, 'FOUR': 4, 'FIVE': 5}
+        numeric_rating = rating_map[review['starRating']]
+        
+        # Generate Yelp review URL
+        business_slug = list(YELP_BUSINESSES.keys())[0]  # Default to first business
+        for slug, biz_info in YELP_BUSINESSES.items():
+            if biz_info['business_id'] == business_id:
+                business_slug = slug
+                break
+        
+        # Create review ID for URL
+        review_id = ''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', k=22))
+        yelp_url = f"https://www.yelp.com/biz/{business_slug}?adjust_creative=Ey_LbvkpsGAECYM_cP_3Jw&hrid={review_id}&utm_campaign=yelp_api_v3&utm_medium=api_v3_graphql&utm_source=Ey_LbvkpsGAECYM_cP_3Jw"
+        
+        # Generate user name (first name + last initial)
+        if review['reviewer']['isAnonymous']:
+            user_name = f"Anonymous U."
+        else:
+            full_name = review['reviewer']['displayName']
+            name_parts = full_name.split()
+            if len(name_parts) >= 2:
+                user_name = f"{name_parts[0]} {name_parts[1][0]}."
+            else:
+                user_name = f"{name_parts[0]} U."
+        
+        # Convert datetime format
+        created_time = datetime.fromisoformat(review['createTime'].replace('Z', '+00:00'))
+        yelp_time = created_time.strftime('%Y-%m-%d %H:%M:%S')
+        
+        yelp_review = {
+            "time_created": yelp_time,
+            "rating": numeric_rating,
+            "text": review['comment'],
+            "url": yelp_url,
+            "user": {
+                "name": user_name,
+                "image_url": generate_yelp_image_url()
+            },
+            "public_response": None
+        }
+        
+        # Add business response if exists
+        if review.get('reviewReply'):
+            business_name = BUSINESSES.get(business_id, {}).get('name', 'Business Owner')
+            reply_time = datetime.fromisoformat(review['reviewReply']['updateTime'].replace('Z', '+00:00'))
+            
+            yelp_review["public_response"] = {
+                "text": review['reviewReply']['comment'],
+                "time_created": reply_time.isoformat() + "+00:00",
+                "business_user": {
+                    "name": business_name,
+                    "role": "OWNER",
+                    "photo_url": generate_yelp_image_url()
+                }
+            }
+        
+        yelp_reviews.append(yelp_review)
+    
+    return yelp_reviews
+
+def get_yelp_reviews_for_business(business_id):
+    """Get all Yelp reviews for a specific business"""
+    # Find the corresponding location_id for this business
+    location_id = None
+    for yelp_id, biz_info in YELP_BUSINESSES.items():
+        if yelp_id == business_id:
+            location_id = biz_info['business_id']
+            break
+    
+    if not location_id:
+        return []
+    
+    # Get all reviews for this business from Google data
+    business_reviews = []
+    for key, review in ALL_GOOGLE_REVIEWS.items():
+        if key.startswith(f"12345_{location_id}_"):
+            business_reviews.append(review)
+    
+    # Convert to Yelp format
+    return convert_to_yelp_format(business_reviews, location_id)
+
+def create_yelp_response(business_id):
+    """Create a complete Yelp API response"""
+    yelp_reviews = get_yelp_reviews_for_business(business_id)
+    
+    response_data = {
+        "reviews": {
+            "review": yelp_reviews
+        }
+    }
+    
+    return response_data
