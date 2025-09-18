@@ -158,6 +158,50 @@ BUSINESSES = {
                 "Thank you for bringing this to our attention. We've made improvements and hope you'll visit us again.",
             ]
         }
+    },
+    '67893': {
+        'type': 'technology_consulting',
+        'name': 'Reither Solutions LLC',
+        'positive_comments': [
+            "Outstanding technology consulting! Reither Solutions helped us modernize our entire IT infrastructure. Professional, knowledgeable, and delivered on time.",
+            "Exceptional service and expertise. The team at Reither Solutions transformed our business processes and increased our efficiency by 40%.",
+            "Best consulting firm we've worked with! They understood our needs immediately and provided innovative solutions that exceeded our expectations.",
+            "Highly recommend Reither Solutions! Their cloud migration strategy saved us thousands and improved our system reliability significantly.",
+            "Professional, responsive, and incredibly skilled. Reither Solutions delivered a custom software solution that perfectly fits our business needs.",
+            "Outstanding cybersecurity implementation! The team at Reither Solutions secured our network and provided excellent training for our staff.",
+            "Fantastic project management and technical expertise. Reither Solutions completed our digital transformation ahead of schedule and under budget.",
+            "Excellent customer service and technical knowledge. Reither Solutions helped us integrate new systems seamlessly with minimal downtime.",
+        ],
+        'neutral_comments': [
+            "Good consulting services overall. The team is knowledgeable but project timelines could be more accurate. Decent value for the price.",
+            "Solid technical work but communication could be improved. Some delays in project delivery but the final result was satisfactory.",
+            "Professional team with good expertise. The project was completed successfully but took longer than initially estimated.",
+            "Decent consulting services. The technical solutions work well but the documentation could be more comprehensive.",
+            "Good experience overall. The team is competent but could be more proactive in providing updates during the project.",
+        ],
+        'negative_comments': [
+            "Disappointing experience. The project was delivered late and didn't meet our requirements. Poor communication throughout the process.",
+            "Overpriced for what we received. The solution didn't work as promised and required significant additional work from our internal team.",
+            "Unprofessional service and missed deadlines. The final deliverable was subpar and didn't address our core business needs.",
+            "Poor project management and lack of follow-through. We had to hire another firm to fix the issues Reither Solutions created.",
+        ],
+        'replies': {
+            'positive': [
+                "Thank you so much for this wonderful review! We're thrilled that our solutions exceeded your expectations. We look forward to continuing our partnership!",
+                "We're honored by your kind words! It's our pleasure to help businesses achieve their technology goals. Thank you for choosing Reither Solutions!",
+                "Your feedback means everything to us! We're committed to delivering exceptional results and are delighted we could make a positive impact on your business.",
+            ],
+            'neutral': [
+                "Thank you for your honest feedback. We're continuously working to improve our project management and communication processes.",
+                "We appreciate your review and will take your suggestions to heart. We're committed to enhancing our service delivery and documentation.",
+                "Thank you for your feedback. We're implementing new processes to ensure better timeline accuracy and proactive communication.",
+            ],
+            'negative': [
+                "We sincerely apologize for not meeting your expectations. This is not the standard we strive for. Please contact us directly so we can address these issues and make things right.",
+                "We're truly sorry for the poor experience. We take full responsibility and would like the opportunity to discuss how we can resolve these concerns.",
+                "Thank you for bringing this to our attention. We've implemented new quality control measures and would appreciate the chance to demonstrate our improved service standards.",
+            ]
+        }
     }
 }
 

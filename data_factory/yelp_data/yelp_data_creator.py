@@ -19,6 +19,10 @@ YELP_BUSINESSES = {
     'brew-bean-coffee-chicago': {
         'business_id': '67892',
         'name': 'Brew & Bean Coffee'
+    },
+    'reither-solutions-llc-chicago': {
+        'business_id': '67893',
+        'name': 'Reither Solutions LLC'
     }
 }
 
@@ -104,6 +108,45 @@ COFFEE_REVIEWS = [
     }
 ]
 
+TECHNOLOGY_CONSULTING_REVIEWS = [
+    {
+        "rating": 5,
+        "text": "Outstanding technology consulting! Reither Solutions helped us modernize our entire IT infrastructure and the results have been incredible. Professional, knowledgeable team that delivered exactly what they promised. Highly recommend!",
+        "user_name": "Mark T.",
+        "days_ago": 4
+    },
+    {
+        "rating": 4,
+        "text": "Great experience with Reither Solutions. They helped us migrate to the cloud and the process was smooth. The team was responsive and knowledgeable, though the project took a bit longer than initially estimated.",
+        "user_name": "Sarah K.",
+        "days_ago": 11
+    },
+    {
+        "rating": 5,
+        "text": "Exceptional service! Reither Solutions transformed our business processes and increased our efficiency significantly. The cybersecurity implementation was flawless and their training sessions were incredibly helpful.",
+        "user_name": "David L.",
+        "days_ago": 18
+    },
+    {
+        "rating": 3,
+        "text": "Decent consulting services. The technical work was solid but communication could have been better throughout the project. Some delays in delivery but the final solution works well.",
+        "user_name": "Jennifer M.",
+        "days_ago": 22
+    },
+    {
+        "rating": 5,
+        "text": "Best consulting firm we've worked with! Reither Solutions understood our needs immediately and provided innovative solutions that exceeded our expectations. The custom software they built is perfect for our business.",
+        "user_name": "Robert H.",
+        "days_ago": 28
+    },
+    {
+        "rating": 2,
+        "text": "Disappointing experience. The project was delivered late and didn't meet our requirements. Poor communication throughout the process and the final solution required significant additional work from our team.",
+        "user_name": "Lisa P.",
+        "days_ago": 35
+    }
+]
+
 def generate_yelp_image_url():
     """Generate a Yelp-style image URL"""
     hash_part = ''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', k=22))
@@ -172,6 +215,8 @@ def generate_yelp_reviews(business_id):
         review_templates = ITALIAN_REVIEWS
     elif 'coffee' in business_id.lower():
         review_templates = COFFEE_REVIEWS
+    elif 'solutions' in business_id.lower():
+        review_templates = TECHNOLOGY_CONSULTING_REVIEWS
     else:
         # Default to bakery reviews
         review_templates = BAKERY_REVIEWS

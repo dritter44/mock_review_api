@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y \
 RUN pip install --no-cache-dir django
 
 # Copy application code
-COPY mock_reviews_server.py /app/
+COPY main.py /app/
 
 # Create a non-root user
 RUN adduser --disabled-password --gecos '' appuser && chown -R appuser /app
@@ -27,4 +27,4 @@ USER appuser
 EXPOSE 8000
 
 # Command to run the application
-CMD ["python", "mock_reviews_server.py", "runserver", "0.0.0.0:8000"]
+CMD ["python", "main.py", "runserver", "0.0.0.0:8000"]
